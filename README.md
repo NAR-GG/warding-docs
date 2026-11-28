@@ -68,3 +68,4 @@ python3 scripts/sync-tokens.py
 | [쇼츠 (앱 안 재생)](features/shorts/spec.md) · [목업](features/shorts/mockup.html) | 초안 |
 | [광고판 (자체 광고 슬롯)](features/ad-slots/spec.md) · [목업](features/ad-slots/mockup.html) | 초안 |
 | [광고 노출 위치에 스플래시·팝업 추가 (백엔드 요청)](features/ad-placements-splash-popup/spec.md) | 초안 |
+| [선수 페이지 · 팬 위키](features/player-page/spec.md) · [목업](features/player-page/mockup.html) | 초안 |

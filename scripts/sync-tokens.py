@@ -7,7 +7,7 @@ import pathlib
 import re
 import urllib.request
 
-SRC = "https://raw.githubusercontent.com/NAR-GG/warding-mobile-repo/main/lib/styles/app_colors.dart"
+SRC = "https://raw.githubusercontent.com/NAR-GG/warding-mobile-repo/main/lib/core/theme/app_colors.dart"
 OUT = pathlib.Path(__file__).resolve().parent.parent / "assets" / "tokens.css"
 DIRECTION = {"centerLeft": "90deg", "topCenter": "180deg", "topLeft": "135deg"}
 
