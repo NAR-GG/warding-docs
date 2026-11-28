@@ -1,5 +1,5 @@
 /* 자동 생성 — scripts/sync-tokens.py. 손으로 고치지 않는다.
-   원천: https://raw.githubusercontent.com/NAR-GG/warding-mobile-repo/main/lib/styles/app_colors.dart */
+   원천: https://raw.githubusercontent.com/NAR-GG/warding-mobile-repo/main/lib/core/theme/app_colors.dart */
 :root {
   --gray100: #000000;
   --narDark400: #373A40;
@@ -53,6 +53,8 @@
   --narChipSelectedBg: rgba(112,72,232,0.50);
   --narChipActive: #7048E8;
   --narChipBadgeBg: rgba(112,72,232,0.30);
+  --narAdBadgeBg: rgba(0,0,0,0.60);
+  --narAdBadgeText: rgba(255,255,255,0.80);
   --liveBadgeBg: rgba(224,49,49,0.10);
   --liveAccent: #E03131;
   --liveSideBorder: #DB6F47;
@@ -79,6 +81,14 @@
   --narBuildStatsBg: rgba(20,21,23,0.40);
   --narWhiteBorder15: rgba(255,255,255,0.15);
   --narWhiteBorder62: rgba(255,255,255,0.62);
+  --narSoloLine: rgba(200,101,201,0.60);
+  --narSoloText: #F3BEDC;
+  --narSoloDot: #E9A0C8;
+  --narSoloHeroBg: #1B1C21;
+  --narWhite14: rgba(255,255,255,0.14);
+  --matchTeamBlue: #1971C2;
+  --matchTeamRed: #F03E3E;
+  --narGray600: #727784;
   --narPlayedChampBg: var(--narDark800);
   --narBg: linear-gradient(90deg, #E87558 0.76%, #C865C9 51.53%, #791BB8 100.00%);
   --narTodayBg: linear-gradient(90deg, rgba(232,117,88,0.08) 0.76%, rgba(200,101,201,0.08) 51.53%, rgba(121,27,184,0.08) 100.00%);
@@ -86,4 +96,7 @@
   --narTimelineLine: linear-gradient(180deg, #E87558 0.76%, #C865C9 51.53%, #791BB8 100.00%);
   --narFadeLine: linear-gradient(90deg, #FFFFFF, #141517);
   --narPlayedChampOverlay: linear-gradient(180deg, rgba(20,21,23,0.00) 0.00%, rgba(20,21,23,0.32) 45.00%, rgba(20,21,23,0.70) 100.00%);
+  --narSoloTint: linear-gradient(90deg, rgba(232,117,88,0.30), rgba(200,101,201,0.26), rgba(121,27,184,0.30));
+  --narSoloTintSoft: linear-gradient(90deg, rgba(232,117,88,0.14), rgba(200,101,201,0.12), rgba(121,27,184,0.14));
+  --narShortsScrim: linear-gradient(90deg, rgba(11,12,14,0.72) 0.00%, rgba(11,12,14,0.00) 38.00%);
 }

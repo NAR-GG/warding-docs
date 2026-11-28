@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>선수 페이지 · 팬 위키</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Open+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../../assets/tokens.css">
+<style>
+/* 색은 tokens.css 변수만 쓴다. 폰트만 여기서 정한다. */
+:root{
+  --ui:Pretendard,'Noto Sans KR',-apple-system,sans-serif;
+  --sf:-apple-system,'SF Pro Display','SF Pro',Pretendard,'Noto Sans KR',sans-serif;
+  --os:'Open Sans',Pretendard,'Noto Sans KR',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ui);color:var(--narText);background:var(--narBgContent);padding:16px}
+img{display:block}
+h1{font:700 18px var(--ui);text-align:center;margin:8px 0 4px}
+.lead{font-size:13px;color:var(--narText2);text-align:center;margin-bottom:20px}
+.row{display:flex;gap:20px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+.cap{font-size:12px;color:var(--narText2);text-align:center;margin-bottom:8px;max-width:375px}
+.phone{width:375px;max-width:100%;height:812px;background:var(--narDark800);border-radius:40px;border:1px solid var(--narLine);overflow:hidden;position:relative}
+.scr{height:100%;overflow-y:auto;position:relative;padding-bottom:110px;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font:600 15px var(--sf)}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.ic.sm{width:14px;height:14px}.ic.md{width:18px;height:18px}
+
+/* 하단 네비 — v2 그대로 */
+.nav{position:absolute;left:20px;bottom:26px;width:335px;height:72px;border-radius:38px;background:var(--narNavBg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:12px;display:flex;justify-content:space-between;align-items:center;z-index:9}
+.nav .it{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--narDark200)}
+.nav .it.on{width:auto;height:48px;padding:12px 16px;border-radius:26px;background:var(--narNavSelectedBg);color:var(--narGray400);gap:8px;font:600 14px/24px var(--ui)}
+
+/* 접힌 헤더: 탭까지 스크롤한 상태. 히어로·다음 경기·스탯은 v2와 같다 */
+.mini{position:sticky;top:0;z-index:5;background:var(--narDark800)}
+.mh2{display:flex;align-items:center;gap:10px;padding:6px 20px 0}
+.mh2 .face{width:36px;height:36px;border-radius:50%;background:var(--narBgTertiary);border:1px solid var(--narLine);overflow:hidden}
+.mh2 .face img{width:100%;height:130%;object-fit:cover;object-position:50% 0}
+.mh2 b{font:700 18px var(--ui)}.mh2 small{display:block;font:600 12px var(--os);color:var(--narText2)}
+.mh2 .live{margin-left:auto;height:22px;padding:0 9px;border-radius:11px;background:var(--narSoloTint);border:1px solid var(--narSoloLine);display:flex;align-items:center;gap:5px;font:600 11.5px var(--ui);color:var(--narSoloText)}
+.mh2 .live i{width:5px;height:5px;border-radius:50%;background:var(--narSoloDot)}
+.tabs{display:flex;border-bottom:1px solid var(--narLine2);margin-top:10px;padding:0 12px}
+.tabs div{flex:1;height:45px;display:flex;justify-content:center;align-items:center;font:500 15px/25px var(--ui);color:var(--narText3)}
+.tabs div.on{font-weight:700;color:var(--narTextTertiary);position:relative}
+.tabs div.on:after{content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:calc(2em + 10px);height:2px;background:var(--narBg)}
+.body{padding:4px 20px 40px}
+.secT{padding:22px 0 10px;font:700 17px var(--ui);display:flex;align-items:center;gap:8px}
+.secT small{font:400 12px var(--ui);color:var(--narText2)}
+.secT a{margin-left:auto;font:500 13px var(--ui);color:var(--narText2);display:flex;align-items:center;gap:4px}
+.pc{background:var(--narBgTertiary);border:1px solid var(--narLine);border-radius:12px}
+.chips{display:flex;gap:6px;overflow:hidden;padding-top:14px}
+.chip{height:32px;padding:0 14px;border-radius:16px;background:var(--narBgTertiary);border:1px solid var(--narLine2);font:500 13px/30px var(--ui);color:var(--narText2);white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--narChipSelectedBg);border-color:var(--narChipActive);color:var(--narText)}
+
+/* 권한 표식 — 잠금(회색 자물쇠)·위키(연필)·검토 중·비공개. design.md 신호색 금지라 빨강·초록 안 씀 */
+.lock{color:var(--narDark200)}
+.pend{height:20px;padding:0 8px;border-radius:10px;background:var(--narChipBadgeBg);font:600 11px/20px var(--ui);color:var(--narViolet3);white-space:nowrap}
+.hid{color:var(--narDark200);display:flex;align-items:center;gap:5px;font-size:13px}
+
+/* 기본 정보(잠금) 카드 */
+.kv .hd{display:flex;align-items:center;gap:6px;padding:14px 16px 6px;font:700 15px var(--ui)}
+.kv .hd span{margin-left:auto;font:500 11.5px var(--ui);color:var(--narDark200);display:flex;align-items:center;gap:4px}
+.kv .r{display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--narLine);font-size:14px}
+.kv .r:first-of-type{border-top:0}
+.kv .r .k{width:72px;color:var(--narText2);flex-shrink:0}
+.kv .r .v{flex:1;font-weight:500}
+.kv .src{padding:10px 16px 0;font-size:11.5px;color:var(--narDark200)}
+.kv .req{margin:12px 16px 14px;height:38px;border-radius:9px;background:var(--narDark500);border:1px solid var(--narLine2);display:flex;align-items:center;justify-content:center;gap:6px;font:600 13.5px var(--ui);color:var(--narText3)}
+.tier{display:flex;align-items:center;gap:14px;padding:12px 16px 12px 8px;margin-top:4px}
+.emb{display:block;flex-shrink:0;width:84px;height:72px;background-repeat:no-repeat;background-size:auto 210px;background-position:50% 46%}
+.emb.md{width:60px;height:52px;background-size:auto 150px}
+.tvB{display:none}.showB .tvA{display:none}.showB .tvB{display:block}
+.tier{display:flex;align-items:center;gap:12px;padding:12px 16px 12px 10px;margin-top:4px}
+.tier .ti{flex:1}.tier b{font:800 17px var(--ui)}.tier span{margin-left:6px;font:700 14px var(--os);color:var(--narGuideAccent)}
+.r10{display:flex;align-items:center;gap:8px;margin-top:8px}
+.r10 .dts{display:flex;gap:4px}
+.r10 .dts i{width:9px;height:9px;border-radius:50%;background:var(--narDark300)}
+.r10 .dts i.w{background:var(--scoreWin)}
+.tier .wr{height:4px;border-radius:2px;background:var(--narDark500);margin:8px 0 5px;overflow:hidden}.tier .wr i{display:block;height:100%;background:var(--narViolet3)}
+.tier small{font-size:11.5px;color:var(--narText2)}
+.emb.sm{width:22px;height:20px;background-size:auto 58px}
+.ss .tb{display:flex;align-items:center;gap:3px}
+.tier .ti{flex:1}.tier b{font:800 20px var(--ui)}.tier span{margin-left:8px;font:700 15px var(--os);color:var(--narGuideAccent)}
+.r10{display:flex;align-items:center;gap:8px;margin-top:8px}
+.r10 .dts{display:flex;gap:4px}
+.r10 .dts i{width:9px;height:9px;border-radius:50%;background:var(--narDark300)}
+.r10 .dts i.w{background:var(--scoreWin)}
+.tier .wr{height:5px;border-radius:3px;background:var(--narDark500);margin:10px 0 6px;overflow:hidden}.tier .wr i{display:block;height:100%;background:var(--narViolet3)}
+.tier small{font-size:11.5px;color:var(--narText2)}
+.acc{display:flex;gap:8px;margin-top:8px}
+.acc .pc{flex:1;display:flex;align-items:center;gap:6px;padding:6px 10px;font:500 12px var(--ui);color:var(--narText3)}
+.past{text-align:center;font-size:12.5px;color:var(--narDark200);text-decoration:underline;padding-bottom:4px}
+.cl{list-style:none;padding:0!important}
+.cl li{display:flex;gap:12px;padding:3px 0}
+.cl li span{width:92px;flex-shrink:0;font:600 12.5px/1.65 var(--os);color:var(--narText2)}
+.car{padding:4px 16px 12px}
+.car .c{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13.5px}
+.car .c i{width:8px;height:8px;border-radius:50%;background:var(--narDark300);flex-shrink:0}
+.car .c.now i{background:var(--narSoloDot)}
+.car .c span{width:86px;color:var(--narText2);font:600 12px var(--os)}
+
+/* 위키 섹션 */
+.ws{padding:14px 16px;border-top:1px solid var(--narLine)}
+.ws:first-child{border-top:0}
+.ws .h{display:flex;align-items:center;justify-content:space-between;font:700 15px var(--ui);margin-bottom:6px}
+.ws .h .ic{color:var(--narText2)}
+.ws p{font:400 14px/1.65 var(--ui);color:var(--narText3)}
+.ws p+p{margin-top:6px}
+.ws ul{padding-left:18px;font:400 14px/1.65 var(--ui);color:var(--narText3)}
+.wfoot{display:flex;align-items:center;gap:6px;padding:12px 16px;border-top:1px solid var(--narLine);font-size:12px;color:var(--narDark200)}
+.wfoot a{margin-left:auto;color:var(--narText2);text-decoration:underline}
+.addsec{margin-top:10px;height:42px;border-radius:12px;border:1px dashed var(--narLine2);display:flex;align-items:center;justify-content:center;gap:6px;font:500 13.5px var(--ui);color:var(--narText2)}
+
+/* 섹션 편집 화면 */
+.eh{display:flex;align-items:center;gap:12px;padding:8px 20px 12px;border-bottom:1px solid var(--narLine)}
+.eh b{flex:1;font:700 17px var(--ui)}
+.eh .save{height:32px;padding:0 14px;border-radius:8px;background:var(--narBg);font:700 13.5px/32px var(--ui)}
+.tool{display:flex;gap:18px;padding:10px 20px;border-bottom:1px solid var(--narLine);color:var(--narText2);font:700 15px var(--sf)}
+.blk{margin:12px 20px 0;padding:12px 14px;border-radius:10px;background:var(--narBgTertiary);border:1px solid var(--narLine);font:400 14px/1.65 var(--ui);color:var(--narText3);position:relative}
+.blk.cur{border-color:var(--narChipActive);box-shadow:0 0 0 3px var(--narChipBadgeBg)}
+.blk.cur em{font-style:normal;background:var(--narChipBadgeBg);color:var(--narText);border-radius:3px}
+.blk.cur:after{content:'';display:inline-block;width:2px;height:16px;background:var(--narViolet3);vertical-align:-3px;margin-left:1px}
+.blk.del{color:var(--narDark200);text-decoration:line-through;border-style:dashed}
+.blk .tag{position:absolute;top:-10px;right:10px;text-decoration:none}
+.fld{margin:16px 20px 0}
+.fld label{display:block;font:600 12.5px var(--ui);color:var(--narText2);margin-bottom:6px}
+.fld label em{font-style:normal;color:var(--narViolet3);margin-left:2px}
+.inp{min-height:42px;padding:11px 12px;border-radius:9px;background:var(--narBgTertiary);border:1px solid var(--narLine2);font:400 14px var(--ui);color:var(--narText)}
+.inp.ph{color:var(--narDark200)}
+.inp.ro{background:var(--narDark600);color:var(--narText2);border-color:var(--narLine)}
+.notice{margin:16px 20px 0;padding:12px 14px;border-radius:10px;background:var(--narBgSecondary);border:1px solid var(--narLine);font:400 12.5px/1.65 var(--ui);color:var(--narText2)}
+.notice b{color:var(--narText3);font-weight:600}
+.notice li{margin-left:16px}
+
+/* 바텀시트 */
+/* 앱 공용 바텀시트(app_bottom_sheet.dart): 상단 r38, 손잡이·구분선 없음, 하단 여백 60 */
+.sheet{border-radius:38px 38px 0 0!important;padding:22px 0 60px!important;border-top:0!important;box-shadow:0 4px 20px color-mix(in srgb,var(--narBgContent) 12%,transparent)}
+.sheet .grab{display:none}
+.mrow{padding:14px 16px;font:600 15px/1.45 var(--ui);color:var(--narText);cursor:pointer}
+.mrow.red{color:var(--narTextRed)}
+.rp{padding:0 16px}
+.rp h4{font:700 16px/1.45 var(--ui);padding-bottom:6px}
+.rr{display:flex;align-items:center;gap:10px;padding:10px 0;font:500 14px/1.45 var(--ui);cursor:pointer}
+.rr:before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid var(--narLine2);flex-shrink:0}
+.rr.on:before{border-color:var(--narChipActive);background:radial-gradient(circle,var(--narChipActive) 0 4px,transparent 5px)}
+.rp .etc{display:block;width:100%;min-height:62px;margin-top:4px;padding:11px;border-radius:8px;background:var(--narDark600);border:1px solid var(--narLine2);color:var(--narText);font:400 13px/1.5 var(--ui);resize:none;outline:0}
+.rp .etc:focus{border-color:var(--narChipActive)}
+.rp .etc[hidden]{display:none}
+.rsub{margin-top:8px;height:48px;border-radius:10px;background:var(--narButton1Bg);color:var(--narButton1Text);font:700 15px/48px var(--ui);text-align:center;cursor:pointer}
+.rsub.off{background:var(--narDark500);color:var(--narDark200);cursor:default}
+.dim{position:absolute;inset:0;background:color-mix(in srgb,var(--gray100) 55%,transparent);z-index:10}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:11;background:var(--narBgSecondary);border-radius:22px 22px 0 0;border-top:1px solid var(--narLine);padding:10px 0 34px;max-height:88%;overflow-y:auto;scrollbar-width:none}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--narLine2);margin:0 auto 14px}
+.sheet h3{font:700 18px var(--ui);padding:0 20px}
+.sheet .sub{font-size:12.5px;color:var(--narText2);padding:4px 20px 0}
+.sheet .chips{flex-wrap:wrap;padding:0}
+.sheet .fld .chips{gap:6px}
+.sheet .cta{margin:20px 20px 0;height:48px;border-radius:12px;background:var(--narBg);font:700 15px/48px var(--ui);text-align:center}
+.sheet .alt{text-align:center;margin-top:12px;font-size:12.5px;color:var(--narText2);text-decoration:underline}
+
+/* 일정 */
+.dh{height:36px;margin-top:6px;display:flex;align-items:center;gap:8px;font:600 14px/22px var(--ui);color:var(--narTextTertiary)}
+.dh:after{content:'';flex:1;height:1px;background:var(--narLine2)}
+.dh b{font-weight:700;background:var(--narBg);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ev{display:flex;gap:12px;padding:12px 14px;margin-top:8px}
+.ev .tm{width:42px;font:700 14px var(--sf);color:var(--narText3);padding-top:1px}
+.ev .tm small{display:block;font:400 11px var(--ui);color:var(--narDark200)}
+.ev .bd{flex:1;min-width:0}
+.ev .bd p{font:600 14.5px/1.45 var(--ui)}
+.ev .bd small{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--narText2);margin-top:3px}
+.ev .tg{display:flex;gap:5px;margin-bottom:5px}
+.off{height:20px;padding:0 8px;border-radius:6px;background:var(--narSoloTintSoft);border:1px solid var(--narSoloLine);font:600 11px/18px var(--ui);color:var(--narSoloText)}
+.fan{height:20px;padding:0 8px;border-radius:6px;background:var(--narDark500);border:1px solid var(--narLine2);font:600 11px/18px var(--ui);color:var(--narText3)}
+.cat{height:20px;padding:0 6px;font:500 11px/20px var(--ui);color:var(--narDark200)}
+.ev.mine{border-style:dashed;background:transparent}
+.ev .vs2{display:flex;align-items:center;gap:6px}
+.ev .vs2 img{width:22px;height:22px;object-fit:contain}
+.ev .ri{display:flex;align-items:center;color:var(--narDark200)}
+
+/* 기록 */
+.gr{display:flex;align-items:center;gap:10px;padding:11px 12px;border-top:1px solid var(--narLine)}
+.gr:first-child{border-top:0}
+.gr .res{width:4px;height:36px;border-radius:2px;background:var(--narDark300)}
+.gr.w .res{background:var(--scoreWin)}
+.gr .ch{width:36px;height:36px;border-radius:8px;overflow:hidden;background:var(--narDark600)}
+.gr .ch img{width:100%;height:100%}
+.gr .mt{flex:1;font-size:13.5px}
+.gr .mt small{display:block;font-size:11.5px;color:var(--narText2);margin-top:2px}
+.gr .kda{text-align:right;font:700 14px var(--os)}
+.gr .kda small{display:block;font:400 11px var(--ui);color:var(--narText2)}
+.gr .rt{width:42px;text-align:right;font:700 15px var(--os);color:var(--narGuideAccent)}
+.ss{display:flex;gap:8px;margin-top:4px}
+.ss .pc{flex:1;padding:12px 10px 10px}
+.ss small{display:block;font-size:11px;color:var(--narText2)}
+.ss b{display:block;font:700 16px var(--os);margin-top:4px}
+.pane{display:none}.pane.on{display:block}
+
+/* 설명 패널 */
+.note{width:375px;max-width:100%;font-size:12.5px;line-height:1.65;color:var(--narText3);background:var(--narBgSecondary);border-radius:14px;padding:18px;border:1px solid var(--narLine)}
+.note h4{font-size:13.5px;color:var(--narText);margin:16px 0 6px}.note h4:first-child{margin-top:0}
+.note ul{padding-left:16px}
+.note table{width:100%;border-collapse:collapse;font-size:12px}
+.note th,.note td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--narLine);vertical-align:top}
+.note th{color:var(--narText2);font-weight:600}
+.note code{font-size:11.5px;color:var(--narGuideAccent)}
+
+/* 선수 히어로 — 선수 컷아웃 크게 + 팀 로고 워터마크. 탭만 sticky */
+.phero{position:relative;height:262px;overflow:hidden;background:radial-gradient(90% 80% at 80% 40%,color-mix(in srgb,var(--narSoloLine) 50%,transparent),color-mix(in srgb,var(--narChipActive) 10%,transparent) 45%,transparent 70%),linear-gradient(180deg,var(--narSoloHeroBg),var(--narDark800))}
+.phero:after{content:'';position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(0deg,var(--narDark800),transparent);z-index:1}
+.phero .sb{position:relative;z-index:3}
+.phero .wm{position:absolute;right:-40px;top:34px;width:250px;height:250px;object-fit:contain;opacity:.07}
+.phero .pp{position:absolute;right:-18px;bottom:0;width:250px;height:240px;object-fit:cover;object-position:50% 8%}
+.phero .info{position:absolute;left:20px;bottom:16px;z-index:2}
+.phero .tl{display:flex;align-items:center;gap:6px;font:600 13px var(--os);color:var(--narGray400)}
+.phero .tl img{width:22px;height:22px;object-fit:contain}
+.phero .nm{display:flex;align-items:center;gap:4px;font:800 38px/1.1 var(--os);margin-top:6px;letter-spacing:-.5px}
+.phero .nm .sw2{width:22px;height:22px;stroke:var(--narText2)}
+.phero .rn{font:500 14px var(--ui);color:var(--narText2);margin-top:2px}
+.phero .meta{display:flex;align-items:center;gap:10px;margin-top:12px}
+.phero .live{height:24px;padding:0 10px;border-radius:12px;background:var(--narSoloTint);border:1px solid var(--narSoloLine);display:flex;align-items:center;gap:6px;font:600 12px var(--ui);color:var(--narSoloText)}
+.phero .live i{width:6px;height:6px;border-radius:50%;background:var(--narSoloDot)}
+.phero .sub2{font:500 12.5px var(--ui);color:var(--narText2)}
+.phero.withSt{height:348px}
+.phero.withSt .wm{top:120px}
+.storyRow{position:relative;z-index:3;display:flex;align-items:flex-start;padding:4px 12px 0 16px}
+.stories{flex:1;min-width:0;display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,var(--narText) 88%,transparent);mask-image:linear-gradient(90deg,var(--narText) 88%,transparent)}
+.storyRow>.add{margin-left:8px}
+.stories::-webkit-scrollbar{display:none}
+.st{width:58px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:5px;font:500 11.5px var(--ui);color:var(--narText2);cursor:pointer}
+.st .o{width:58px;height:58px;border-radius:50%;padding:2px;background:var(--narLine2)}
+.st.lv .o{background:var(--narBg)}
+.st .o>span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;border:2px solid var(--narDark800);background:var(--narBgTertiary);overflow:hidden;color:var(--narDark200);font-size:20px}
+.st img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(1.45);transform-origin:50% 0;margin-top:-2px}
+.st.on{color:var(--narText);font-weight:700}
+.st.add .o{background:none;border:1px dashed var(--narLine2);padding:0}.st.add .o>span{border:0;background:none}
+.tabs.stk{position:sticky;top:0;z-index:5;background:var(--narDark800);margin-top:0;align-items:center}
+.phero{height:262px}
+.phero .rn i{display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--narDark300);vertical-align:middle;margin:0 8px}
+.hwrap{position:absolute;right:16px;top:52px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px}
+.phero .rn b{font-weight:700;color:var(--narText3)}
+.hcnt{font:700 11px var(--os);color:var(--narText);text-shadow:0 1px 4px color-mix(in srgb,var(--gray100) 60%,transparent)}
+.hheart{width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,var(--narDark800) 45%,transparent);border:1px solid var(--narWhite14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;color:var(--narText);cursor:pointer}
+.hheart .ic{width:20px;height:20px}
+.scn{display:flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:15px;background:color-mix(in srgb,var(--narText) 10%,transparent);font:700 12.5px var(--os);color:var(--narSoloText);cursor:pointer}
+.hbtn{margin-top:12px;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:18px;background:var(--narBg);font:700 13.5px var(--ui);cursor:pointer}
+.scheer{display:none;flex:none;align-items:center;justify-content:center;width:34px;height:34px;margin-left:4px;border-radius:50%;background:var(--narBgTertiary);border:1px solid var(--narLine2);color:var(--narViolet3);cursor:pointer}
+.tabs.stk.stuck{padding:0 8px 0 4px}
+.tabs.stk.stuck>div{font-size:14px}
+.tabs.stk.stuck .scheer{display:flex}
+.slot{padding:2px 20px 8px}
+.slot[data-mode="none"]{display:none}
+.sl{display:none;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--narBgTertiary);border:1px solid var(--narLine);font-size:13px}
+.slot[data-mode="solo"] .solo,.slot[data-mode="match"] .match,.slot[data-mode="ev"] .ev{display:flex}
+.sl>div{flex:1;min-width:0}.sl b{display:block;font:700 14px var(--ui)}.sl small{display:block;font-size:12px;color:var(--narText2);margin-top:2px}
+.sl.solo{background:var(--narSoloTintSoft);border-color:var(--narSoloLine)}.sl.solo .cn{color:var(--narSoloText);font-weight:700}
+.sl .chi{width:38px;height:38px;border-radius:8px}
+.sl .lgo{width:26px;height:26px;object-fit:contain}.sl .vsx{font:600 11px var(--os);color:var(--narText2);margin:0 -4px}
+.sl .dd{height:20px;padding:0 8px;border-radius:10px;background:var(--narRedOpacity25);font:600 11px/20px var(--os);color:var(--narTextRed)}
+.sl.ev{background:var(--narSoloTint);border-color:var(--narWhiteBorder15)}
+.sl .evb{height:30px;padding:0 14px;border-radius:15px;background:var(--narWhite14);font:700 12.5px/30px var(--ui)}
+.wk-n.pop{animation:pop .5s ease;display:inline-block}
+.cheer-go.pop .ic{animation:pop .35s ease;fill:currentColor}
+@keyframes pop{50%{transform:scale(1.35)}}
+.modes{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:-2px 0 10px;font-size:12px;color:var(--narText2)}
+.modes .chip{height:28px;line-height:26px;padding:0 11px;font-size:12px}
+
+/* 팬 위키 편집·이력·신고 */
+.esec{margin-top:18px}
+.et{display:flex;align-items:center;gap:6px;padding:0 20px;font:700 15px var(--ui)}
+.et .base{height:18px;padding:0 6px;border-radius:5px;background:var(--narDark500);font:600 10.5px/18px var(--ui);color:var(--narText2)}
+.et .trash{margin-left:auto;color:var(--narText2);cursor:pointer}
+.esec .blk{margin-top:0}
+.pw{position:relative;margin:8px 20px 0}
+.pw .blk{margin:0;padding-right:34px;padding-left:30px;outline:0;min-height:44px}
+.pw .blk:focus{border-color:var(--narChipActive);box-shadow:0 0 0 3px var(--narChipBadgeBg)}
+.pw .grip{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:20px;height:28px;display:grid;grid-template-columns:3px;gap:3px;align-content:center;justify-content:center;cursor:grab;touch-action:none;z-index:1}
+.pw .grip i{width:3px;height:3px;border-radius:50%;background:var(--narDark200)}
+.pw.drag{z-index:2}
+.pw.drag .blk{border-color:var(--narChipActive);box-shadow:0 6px 18px color-mix(in srgb,var(--gray100) 45%,transparent);cursor:grabbing}
+.pw .px{position:absolute;right:8px;top:9px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:500 17px/1 var(--ui);color:var(--narDark200);cursor:pointer}
+.pw.del .blk{color:var(--narDark200);text-decoration:line-through;border-style:dashed}
+.pw.del .px{color:var(--narViolet3)}
+.pw .tag{position:absolute;top:-10px;right:34px}
+[contenteditable]:empty:before{content:attr(data-ph);color:var(--narDark200)}
+.et .tt{outline:0;min-width:80px;border-bottom:1px dashed var(--narLine2)}
+.et .tt:focus{border-bottom-color:var(--narChipActive)}
+.et .pend{margin-left:6px}
+.esec.gone .pw .blk{color:var(--narDark200);text-decoration:line-through;border-style:dashed}
+.padd{margin:8px 20px 0;font:500 12.5px var(--ui);color:var(--narText2);cursor:pointer;display:inline-block}
+.eh .x{display:flex;cursor:pointer}
+.sumIn{width:100%;outline:0}
+.ws em.pend{font-style:normal;font-size:10.5px;height:18px;line-height:18px;padding:0 6px;vertical-align:1px}
+.ovl .scr{padding-bottom:60px}
+.esec.gone .blk{color:var(--narDark200);text-decoration:line-through;border-style:dashed}
+.blk.ph{color:var(--narDark200)}
+.ovl .addsec,#srcEdit .addsec{margin:16px 20px 0}
+.hv{padding:12px 20px;border-top:1px solid var(--narLine);cursor:pointer}
+.sheet .sub+.hv{margin-top:12px}
+.hm{display:flex;align-items:center;gap:8px;font-size:13px}
+.hm span{color:var(--narDark200);font-size:12px}
+.hm .rep{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:12px;color:var(--narText2);cursor:pointer;padding:4px 0 4px 8px}
+.hv p{font:500 14px/1.45 var(--ui);margin-top:4px}
+.hd2{display:flex;gap:8px;align-items:center;margin-top:6px;font:600 12px var(--os)}
+.hd2 .add{color:var(--narViolet3)}.hd2 .rm{color:var(--narText2)}
+.off2{opacity:.45}
+.ban{margin-bottom:10px;padding:12px 14px;border-radius:12px;background:var(--narBgSecondary);border:1px solid var(--narLine2);font-size:12.5px;line-height:1.6;color:var(--narText2)}
+.ban b{display:block;font:700 14px var(--ui);color:var(--narText);margin-bottom:2px}
+.ban a{display:inline-block;margin-left:6px;text-decoration:underline;color:var(--narText3)}
+
+/* ⓪ 눌러보기 */
+.tp{display:none}.tp.on{display:block}
+.tabs div{cursor:pointer}
+#live .req,#live .wedit,#live .hist,#live .addsec,#live .goEv,#live .chip,#live .cta,#live .save,#live .eh .ic,#live .btn{cursor:pointer}
+.ovl{position:absolute;inset:0;z-index:12;background:var(--narDark800)}
+.ovl .scr{padding-bottom:40px}
+[hidden]{display:none!important}
+.shorts{display:flex;gap:8px;overflow:hidden}
+.sh9{width:116px;height:206px;flex-shrink:0;border-radius:10px;position:relative;overflow:hidden;background:var(--narDark600)}
+.sh9 img{width:100%;height:100%;object-fit:cover}
+.sh9:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,color-mix(in srgb,var(--gray100) 72%,transparent) 0%,transparent 38%)}
+.sh9 p{position:absolute;left:8px;right:8px;bottom:8px;font:600 12px/1.35 var(--ui);z-index:1}
+.sh9 em{position:absolute;top:8px;left:8px;height:20px;padding:0 7px;border-radius:10px;background:var(--narSoloTint);font:600 10.5px/20px var(--ui);font-style:normal;color:var(--narSoloText);z-index:1}
+.news{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--narLine);font:500 14px/1.45 var(--ui)}
+.news:last-of-type{border:0}
+.news .th{width:72px;height:54px;border-radius:8px;background:var(--narDark600);flex-shrink:0}
+.news small{display:block;font-size:11px;color:var(--narDark200);margin-top:4px}
+.rtg{padding:16px 16px 4px;display:flex;gap:14px}
+.rtg .avg{width:64px;font:800 34px/1 var(--os);color:var(--narGuideAccent)}.rtg .avg span{font-size:11px;font-weight:400;color:var(--narText2)}
+.bars{flex:1;display:flex;flex-direction:column;gap:7px;padding-top:4px}
+.bar{display:flex;align-items:center;font-size:10.5px;color:var(--narText2)}
+.bar span{width:44px;white-space:nowrap}.bar em{width:38px;text-align:right;font-style:normal}
+.bar i{flex:1;height:4px;border-radius:2px;background:var(--narDark500);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--narViolet3)}
+.rv{display:flex;gap:11px;padding:13px 16px;border-top:1px solid var(--narLine)}
+.pc>.rv:first-child{border-top:0}
+.rv .s{width:33px;height:21px;border-radius:4px;background:var(--narChipBadgeBg);font:700 12px/21px var(--os);color:var(--narViolet3);text-align:center;flex-shrink:0}
+.rv p{font:600 14px/1.45 var(--ui)}.rv small{display:block;font:400 11px var(--ui);color:var(--narDark200);margin-top:2px}
+.more2{text-align:center;padding:12px 0;font-size:13px;color:var(--narText2)}
+.ch2{height:74px;padding:0 12px 0 15px;display:flex;align-items:center;justify-content:space-between}
+.ch2 small{display:block;font-size:11.5px;color:var(--narText2)}.ch2 b{font:700 26px var(--sf)}
+.btn{height:44px;padding:0 22px;border-radius:10px;background:var(--narBg);font:700 15px/44px var(--ui);text-align:center}
+.rk{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--narLine);font-size:14px}
+.rk:first-child{border-top:0}
+.rk b{width:22px;font:700 15px var(--os);color:var(--narGuideAccent)}.rk span{flex:1}.rk em{font:600 13px var(--os);font-style:normal;color:var(--narText2)}
+.rk.me{background:var(--narSoloTintSoft)}
+.cmp{margin-bottom:12px;display:flex;align-items:center;gap:8px;height:46px;padding:0 6px 0 14px;border-radius:23px;background:var(--narBgTertiary);border:1px solid var(--narLine2)}
+.cmp input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--narText);font:400 14px var(--ui)}
+.cmp input::placeholder{color:var(--narDark200)}
+#msgGo{height:34px;padding:0 14px;border-radius:17px;background:var(--narBg);font:700 13px/34px var(--ui);cursor:pointer}
+.cmp.empty #msgGo{background:var(--narDark500);color:var(--narDark200)}
+.qk{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px 0 12px}
+.qk span{flex-shrink:0;height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--narLine2);font:500 12.5px/28px var(--ui);color:var(--narText3);cursor:pointer}
+.msg{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:12px 16px;border-top:1px solid var(--narLine)}
+.msg:first-child{border-top:0}
+.msg b{font:600 12.5px var(--ui);color:var(--narText2)}
+.msg p{grid-column:1;font:600 14.5px/1.45 var(--ui);margin-top:2px}
+.msg small{grid-column:1;font-size:11px;color:var(--narDark200);margin-top:2px}
+.msg .ma{grid-column:2;grid-row:1/4;align-self:center;display:flex;align-items:center;gap:12px}
+.msg .mm{font:700 16px/1 var(--ui);color:var(--narDark200);cursor:pointer;padding:6px 0 6px 4px;letter-spacing:1px}
+.msg.gone{display:block;color:var(--narDark200);font-size:12.5px}
+.msg .mlk{font:600 12px var(--os);color:var(--narText2);cursor:pointer}
+.msg.mine{background:var(--narSoloTintSoft)}
+.msg.new{animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}}
+.toast{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:13;padding:10px 16px;border-radius:20px;background:var(--narDark500);border:1px solid var(--narLine2);font:500 13px var(--ui);white-space:nowrap}
+@media (max-width:420px){body{padding:16px 0}.phone{border-radius:0;border-left:0;border-right:0}}
+</style></head><body>
+
+<h1>선수 페이지 · 팬 위키와 일정</h1>
+<p class="lead">필드마다 수정 권한을 나눈다: 기본 정보는 잠금 + 수정 신청, 서술은 위키(삭제만 검수), 일정은 제보 → 검수. 상단은 선수 히어로(컷아웃 크게), 스크롤하면 탭만 붙는다.</p>
+
+<div class="row">
+
+ <!-- ⓪ 눌러보기 -->
+ <div><div class="cap">⓪ 눌러보기: 내 선수 줄(누르면 전환 · + 관리) · 탭 5개 · 정보 수정 신청 · 위키 편집 · 이력 → 신고 · 일정 제보</div>
+ <div class="modes">배너 자리 <span class="chip on" data-m="solo">솔랭 중</span><span class="chip" data-m="match">경기 있는 날</span><span class="chip" data-m="ev">이벤트</span><span class="chip" data-m="none">없음</span><span class="chip" data-m="end">솔랭 끝 → 적립</span></div>
+ <div class="modes">기록 · 티어 표시 <span class="chip on" data-tv="A">A 3칸 + 작은 아이콘</span><span class="chip" data-tv="B">B 엠블럼 카드</span></div>
+ <div class="phone" id="live"><div class="scr" id="liveScr">
+  <div data-mini="피드" data-slot></div>
+  <div class="tp on" data-t="피드"><div class="body">
+   <div class="secT">하이라이트<a>더 보기</a></div>
+   <div class="shorts">
+    <div class="sh9"><img src="https://i.ytimg.com/vi/RGbVUhO6av0/hqdefault.jpg" alt=""><em>내 선수</em><p>다 알고있는 비밀 (ft. 도란&amp;케리아)</p></div>
+    <div class="sh9"><img src="https://i.ytimg.com/vi/MxGJBenMNCM/hqdefault.jpg" alt=""><em>내 선수</em><p>18렙 블라디 VS 풀템 도란</p></div>
+    <div class="sh9"><img src="https://i.ytimg.com/vi/2gDCJSlBi-s/hqdefault.jpg" alt=""><em>내 선수</em><p>도란의 끝없는 도전</p></div>
+   </div>
+   <div class="secT">뉴스</div>
+   <div class="news"><div class="th"></div><div>T1 도란, CFO전 선봉… 내일 MKOI와 2승 걸고 맞대결<small>인벤 · 2시간 전</small></div></div>
+   <div class="news"><div class="th"></div><div>"라인전부터 압도" 도란, 스위스 스테이지 활약<small>디스이즈게임 · 어제</small></div></div>
+   <div class="secT">팬 평점<small>월즈 3경기 · 1,920명</small></div>
+   <div class="pc">
+    <div class="rtg"><div class="avg">4.2<br><span>/ 5</span></div>
+     <div class="bars">
+      <div class="bar"><span>5점</span><i><b style="width:52%"></b></i><em>52%</em></div>
+      <div class="bar"><span>4점</span><i><b style="width:31%"></b></i><em>31%</em></div>
+      <div class="bar"><span>3점 이하</span><i><b style="width:17%"></b></i><em>17%</em></div>
+     </div></div>
+    <div style="height:12px"></div>
+    <div class="rv"><span class="s">5.0</span><div><p>크산테로 탑 다 터뜨림. 오늘 폼 미쳤다</p><small>vs CFO · 스위스</small></div></div>
+    <div class="rv"><span class="s">4.0</span><div><p>한타 이니시 각 보는 거 진짜 좋아졌음</p><small>vs LOS · 스위스</small></div></div>
+   </div>
+   <div class="more2">한줄평 전체 214개 보기</div>
+  </div></div>
+  <div class="tp" data-t="일정"></div>
+  <div class="tp" data-t="위키"></div>
+  <div class="tp" data-t="기록"></div>
+  <div class="tp" data-t="응원"><div class="body">
+   <div class="pc ch2" style="margin-top:16px"><div><small>이번 주 도란 응원</small><b id="cheerN" class="wk-n">3,201</b></div><div class="btn" id="cheerBtn">응원하기</div></div>
+   <div class="secT">응원 랭킹<small>이번 주 · 예시</small></div>
+   <div class="pc">
+    <div class="rk"><b>1</b><span>탑신병자</span><em>412</em></div>
+    <div class="rk"><b>2</b><span>도란바라기</span><em>377</em></div>
+    <div class="rk"><b>3</b><span>크산테장인</span><em>290</em></div>
+    <div class="rk me"><b>18</b><span>나</span><em>41</em></div>
+   </div>
+   <div class="secT">응원 한마디<small>214개</small></div>
+   <div class="cmp"><input id="msgIn" maxlength="40" placeholder="도란에게 한마디 (40자)" autocomplete="off"><span id="msgGo">등록</span></div>
+   <div class="pc" id="msgList">
+    <div class="msg"><b>도란바라기</b><p>MKOI전도 선봉 가자!!</p><small>10분 전</small><div class="ma"><span class="mlk">♡ 12</span><span class="mm" aria-label="더보기">⋯</span></div></div>
+    <div class="msg"><b>탑신병자</b><p>스위스 3승 가즈아</p><small>1시간 전</small><div class="ma"><span class="mlk">♡ 31</span><span class="mm" aria-label="더보기">⋯</span></div></div>
+   </div>
+   <div class="more2">한마디 전체 보기</div>
+  </div></div>
+ </div><div class="nav"></div>
+  <div class="dim" hidden></div>
+  <div class="sheet" id="liveSheet" hidden></div>
+  <div class="ovl" id="liveEdit" hidden></div>
+ </div></div>
+
+ <!-- ① 위키 탭 -->
+ <div><div class="cap">① 위키 탭: 잠금 카드(회색 자물쇠) + 팬 위키는 오른쪽 "편집" 하나로</div>
+ <div class="phone"><div class="scr">
+  <div data-mini="위키"></div>
+  <div class="body" id="srcWiki">
+   <div class="secT" style="padding-top:16px">기본 정보</div>
+   <div class="pc kv">
+    <div class="r"><span class="k">본명</span><span class="v">최현준</span><span data-ic="lock" class="lock"></span></div>
+    <div class="r"><span class="k">생년월일</span><span class="v">2000.07.22 (26세)</span><span class="pend">수정 신청 검토 중</span></div>
+    <div class="r"><span class="k">국적</span><span class="v">대한민국</span><span data-ic="lock" class="lock"></span></div>
+    <div class="r"><span class="k">출신지</span><span class="v">-</span><span data-ic="lock" class="lock"></span></div>
+    <div class="r"><span class="k">소속</span><span class="v">T1 · TOP</span><span data-ic="lock" class="lock"></span></div>
+    <div class="req"><span data-ic="send"></span>정보 수정 신청</div>
+   </div>
+
+
+   <div class="secT">팬 위키<a class="wedit"><span data-ic="pen" data-sz="sm"></span>편집</a></div>
+   <div class="pc">
+    <div class="ws"><div class="h">커리어</div>
+     <ul class="cl"><li><span>2025 –</span>T1</li><li><span>2023 – 2024</span>한화생명e스포츠</li><li><span>2022</span>Gen.G</li><li><span>2021</span>DRX</li><li><span>2019 – 2020</span>Griffin · 데뷔</li></ul></div>
+    <div class="ws"><div class="h">플레이스타일</div>
+     <p>탱커와 브루저를 고루 다룬다. 크산테·레넥톤 비중이 높다.</p>
+     <p>한타에서는 이니시 각을 먼저 보는 편이다.</p></div>
+    <div class="ws"><div class="h">에피소드</div>
+     <p style="color:var(--narDark200)">아직 아무도 안 썼어요. 첫 번째로 채워 주세요.</p></div>
+    <div class="ws"><div class="h">닉네임 유래</div>
+     <p>게임 시작 아이템 '도란의 검·방패·반지'에서 따왔다.</p></div>
+    <div class="wfoot"><span data-ic="clock"></span>2시간 전 · 탑신병자 수정<a class="hist">이력 18</a></div>
+   </div>
+
+  </div>
+ </div><div class="nav"></div></div></div>
+
+ <!-- ② 수정 신청 시트 -->
+ <div><div class="cap">② 정보 수정 신청: 잠금 필드 선택 → 제안 값 + 근거 링크(필수)</div>
+ <div class="phone"><div class="scr">
+  <div data-mini="위키"></div>
+  <div class="body"><div class="secT" style="padding-top:16px">기본 정보</div><div class="pc" style="height:300px"></div></div>
+ </div><div class="nav"></div>
+  <div class="dim"></div>
+  <div class="sheet" id="srcReq">
+   <div class="grab"></div>
+   <h3>정보 수정 신청</h3>
+   <p class="sub">운영진이 근거를 확인한 뒤 반영해요. 보통 1~3일 걸려요.</p>
+   <div class="fld"><label>수정할 항목<em>*</em></label>
+    <div class="chips"><span class="chip">본명</span><span class="chip" style="opacity:.45">생년월일 · 검토 중</span><span class="chip">국적</span><span class="chip">출신지</span><span class="chip on">소속</span></div></div>
+   <div class="fld"><label>지금 값</label><div class="inp ro">T1 · TOP</div></div>
+   <div class="fld"><label>바꿀 값<em>*</em></label><div class="inp">T1 · TOP (주장)</div></div>
+   <div class="fld"><label>근거 링크<em>*</em></label><div class="inp ph">공식 발표·기사 URL</div></div>
+   <div class="fld"><label>메모</label><div class="inp ph">운영진에게 남길 말 (선택)</div></div>
+   <div class="cta">신청하기</div>
+  </div>
+ </div></div>
+
+ <!-- ③ 팬 위키 편집 -->
+ <div><div class="cap">③ 팬 위키 편집: 섹션 전부를 한 화면에서. 추가·수정은 바로, 삭제만 검토 후 반영</div>
+ <div class="phone"><div class="scr" id="srcEdit">
+  <div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+  <div class="eh"><span data-ic="x"></span><b>팬 위키 편집</b><span class="save">저장</span></div>
+  <div class="esec"><div class="et">커리어<span class="base">기본</span></div>
+   <div class="blk">2025 – T1<br>2023 – 2024 한화생명e스포츠<br>2022 Gen.G · 2021 DRX<br>2019 – 2020 Griffin · 데뷔</div></div>
+  <div class="esec"><div class="et">플레이스타일<span class="base">기본</span></div>
+   <div class="blk">탱커와 브루저를 고루 다룬다. 크산테·레넥톤 비중이 높다.</div>
+   <div class="blk del"><span class="pend tag">삭제 · 검토 후 반영</span>한타에서는 이니시 각을 먼저 보는 편이다.</div>
+   <div class="blk cur">한타에서는 <em>상대 원딜 위치를 확인한 뒤</em> 이니시를 건다.</div></div>
+  <div class="esec"><div class="et">에피소드<span class="base">기본</span></div>
+   <div class="blk ph">아직 비어 있어요. 눌러서 써 주세요.</div></div>
+  <div class="esec"><div class="et">닉네임 유래<span class="trash" data-ic="trash" data-sz="md"></span></div>
+   <div class="blk">게임 시작 아이템 '도란의 검·방패·반지'에서 따왔다.</div></div>
+  <div class="addsec"><span data-ic="plus"></span>섹션 추가 (제목 자유)</div>
+  <div class="fld"><label>편집 요약</label><div class="inp">한타 서술 구체화</div></div>
+  <div class="notice">
+   <ul>
+    <li><b>추가·수정</b>은 저장하면 바로 반영돼요.</li>
+    <li><b>문단·섹션 삭제</b>는 운영진 검토 후 반영돼요. 기본 섹션(커리어·플레이스타일·에피소드)은 지울 수 없어요.</li>
+    <li>모든 수정은 이력에 남고, 이상한 수정은 이력에서 신고할 수 있어요.</li>
+    <li>생일·본명 같은 기본 정보는 여기서 못 고쳐요. <b>정보 수정 신청</b>을 써 주세요.</li>
+   </ul>
+  </div>
+ </div></div></div>
+
+ <!-- ④ 일정 탭 -->
+ <div><div class="cap">④ 일정 탭: 공식(브랜드 칩) + 팬 제보(회색 칩), 내 제보는 나에게만</div>
+ <div class="phone"><div class="scr">
+  <div data-mini="일정"></div>
+  <div class="body" id="srcSched">
+   <div class="chips"><span class="chip on" data-f="">전체</span><span class="chip" data-f="경기">경기</span><span class="chip" data-f="방송">방송</span><span class="chip" data-f="행사">행사</span><span class="chip" data-f="팬 서포트">팬 서포트</span></div>
+   <div class="secT">다가오는 일정<a class="goEv"><span data-ic="plus" data-sz="sm"></span>일정 제보</a></div>
+
+   <div class="dh">10월 29일 (목)<b>내일</b></div>
+   <div class="pc ev"><div class="tm">05:00</div><div class="bd">
+    <div class="tg"><span class="off">공식</span><span class="cat">경기</span></div>
+    <div class="vs2"><img data-logo="MKOI" alt="">MKOI vs T1<img data-logo="T1" alt=""></div>
+    <small>WORLDS 스위스 · 단판</small></div></div>
+
+   <div class="dh">10월 31일 (토)</div>
+   <div class="pc ev"><div class="tm">18:00</div><div class="bd">
+    <div class="tg"><span class="off">공식</span><span class="cat">방송</span></div>
+    <p>T1 공식 유튜브 · 월즈 비하인드</p>
+    <small><span data-ic="link" data-sz="sm"></span>youtube.com/@T1</small></div></div>
+   <div class="pc ev"><div class="tm">14:00<small>~19:00</small></div><div class="bd">
+    <div class="tg"><span class="fan">팬 제보</span><span class="cat">팬 서포트</span></div>
+    <p>월즈 응원 상영회</p>
+    <small><span data-ic="pin" data-sz="sm"></span>홍대 ○○ 상영관 · 제보 도란바라기</small></div><div class="ri"><span data-ic="right"></span></div></div>
+
+   <div class="dh">11월 5일 (목)</div>
+   <div class="pc ev"><div class="tm">20:00</div><div class="bd">
+    <div class="tg"><span class="fan">팬 제보</span><span class="cat">방송</span></div>
+    <p>치지직 ○○ 방송 게스트 출연</p>
+    <small><span data-ic="link" data-sz="sm"></span>방송인 공지 링크 · 제보 탑신병자</small></div><div class="ri"><span data-ic="right"></span></div></div>
+
+   <div class="dh">11월 8일 (일)</div>
+   <div class="pc ev mine"><div class="tm">13:00</div><div class="bd">
+    <div class="tg"><span class="pend">내 제보 · 검토 중</span><span class="cat">행사</span></div>
+    <p>○○ 브랜드 팬사인회</p>
+    <small><span data-ic="pin" data-sz="sm"></span>코엑스 ○홀</small></div></div>
+   <div class="more2">4주 뒤 일정 2개 더 보기</div>
+   <div class="past">지난 일정 보기</div>
+  </div>
+ </div><div class="nav"></div></div></div>
+
+ <!-- ⑤ 일정 제보 시트 -->
+ <div><div class="cap">⑤ 일정 제보: 카테고리는 화이트리스트, 출처 링크 필수, 검토 후 공개</div>
+ <div class="phone"><div class="scr">
+  <div data-mini="일정"></div>
+  <div class="body"><div class="pc" style="height:400px;margin-top:16px"></div></div>
+ </div><div class="nav"></div>
+  <div class="dim"></div>
+  <div class="sheet" id="srcEv">
+   <div class="grab"></div>
+   <h3>일정 제보</h3>
+   <p class="sub">운영진 확인 후 공개돼요. 공개 전까지는 나에게만 보여요.</p>
+   <div class="fld"><label>종류<em>*</em></label>
+    <div class="chips"><span class="chip">방송·스트리밍</span><span class="chip on">팬미팅·사인회</span><span class="chip">팬 서포트·생일카페</span><span class="chip">콜라보·광고</span><span class="chip">인터뷰</span></div></div>
+   <div class="fld"><label>제목<em>*</em></label><div class="inp">○○ 브랜드 팬사인회</div></div>
+   <div class="fld" style="display:flex;gap:8px"><div style="flex:1"><label>날짜<em>*</em></label><div class="inp">2026.11.08</div></div><div style="flex:1"><label>시간</label><div class="inp">13:00</div></div></div>
+   <div class="fld"><label>장소</label><div class="inp">코엑스 ○홀</div></div>
+   <div class="fld"><label>출처 링크<em>*</em></label><div class="inp ph">공식 공지·주최 측 게시물 URL</div></div>
+   <div class="notice" style="margin-top:14px">선수의 <b>이동 동선·숙소·사적인 장소</b>는 받지 않아요. 공개 행사장만 적어 주세요.</div>
+   <div class="cta">제보하기</div>
+  </div>
+ </div></div>
+
+ <!-- ⑥ 기록 탭 -->
+ <div><div class="cap">⑥ 기록 탭: 경기 기록 + 솔랭을 칩으로 나눔 (칩 눌러보기)</div>
+ <div class="phone"><div class="scr">
+  <div data-mini="기록"></div>
+  <div class="body" id="srcRec">
+   <div class="chips"><span class="chip on" data-p="g">경기</span><span class="chip" data-p="s">솔랭</span></div>
+   <div class="pane on" data-p="g">
+    <div class="secT">WORLDS 2026<small>3경기 · 2승 1패</small></div>
+    <div class="pc">
+     <div class="gr w"><span class="res"></span><span class="ch"><img data-ch="KSante" alt=""></span><div class="mt">vs CFO<small>10.27 · 스위스</small></div><div class="kda">4/1/7<small>KDA 11.0</small></div><div class="rt">4.5</div></div>
+     <div class="gr"><span class="res"></span><span class="ch"><img data-ch="Renekton" alt=""></span><div class="mt">vs DK<small>10.25 · 스위스</small></div><div class="kda">1/3/2<small>KDA 1.0</small></div><div class="rt">2.8</div></div>
+     <div class="gr w"><span class="res"></span><span class="ch"><img data-ch="Rumble" alt=""></span><div class="mt">vs LOS<small>10.24 · 스위스</small></div><div class="kda">5/2/6<small>KDA 5.5</small></div><div class="rt">4.1</div></div>
+    </div>
+    <div class="secT">LCK 2026<small>정규 시즌</small></div>
+    <div class="pc"><div class="gr w"><span class="res"></span><span class="ch"><img data-ch="Gnar" alt=""></span><div class="mt">vs GEN<small>08.30 · 결승</small></div><div class="kda">3/2/9<small>KDA 6.0</small></div><div class="rt">4.3</div></div></div>
+   </div>
+   <div class="pane" data-p="s">
+    <div class="tvA"><div class="ss"><div class="pc"><small>티어</small><b class="tb"><i class="emb sm" style="background-image:url(https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/emblem-challenger.png)"></i>챌린저</b></div><div class="pc"><small>LP</small><b>1,482</b></div><div class="pc"><small>최근 20판</small><b>13승 7패</b></div></div></div><div class="tvB"><div class="pc tier"><i class="emb md" style="background-image:url(https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/emblem-challenger.png)"></i><div class="ti"><b>챌린저</b><span>1,482 LP</span>
+     <div class="r10"><small>최근 10판</small><span class="dts"><i class=""></i><i class="w"></i><i class="w"></i><i class=""></i><i class="w"></i><i class="w"></i><i class="w"></i><i class=""></i><i class="w"></i><i class="w"></i></span><small>7승 3패</small></div></div></div></div>
+    <div class="secT">최근 솔랭<small>오늘</small></div>
+    <div class="pc">
+     <div class="gr w"><span class="res"></span><span class="ch"><img data-ch="KSante" alt=""></span><div class="mt">크산테<small>18분 진행 중</small></div><div class="kda">—<small>진행 중</small></div></div>
+     <div class="gr"><span class="res"></span><span class="ch"><img data-ch="Aatrox" alt=""></span><div class="mt">아트록스<small>2시간 전 · 31분</small></div><div class="kda">2/4/3<small>-18 LP</small></div></div>
+     <div class="gr w"><span class="res"></span><span class="ch"><img data-ch="Jax" alt=""></span><div class="mt">잭스<small>3시간 전 · 27분</small></div><div class="kda">7/2/4<small>+21 LP</small></div></div>
+    </div>
+   </div>
+  </div>
+ </div><div class="nav"></div></div></div>
+
+ <!-- ⑦ 수정 이력 시트 -->
+ <div><div class="cap">⑦ 수정 이력: "이력 18"을 누르면 바텀시트. 수정마다 신고</div>
+ <div class="phone"><div class="scr">
+  <div data-mini="위키"></div>
+  <div class="body"><div class="secT" style="padding-top:16px">팬 위키</div><div class="pc" style="height:300px"></div></div>
+ </div><div class="nav"></div>
+  <div class="dim"></div>
+  <div class="sheet" id="srcHist">
+   <div class="grab"></div>
+   <h3>수정 이력 <span style="color:var(--narText2);font-weight:500">18</span></h3>
+   <p class="sub">누르면 바뀐 내용을 볼 수 있어요.</p>
+   <div class="hv"><div class="hm"><b>탑신병자</b><span>2시간 전</span><a class="rep"><span data-ic="flag" data-sz="sm"></span>신고</a></div>
+    <p>플레이스타일 · 한타 서술 구체화</p><div class="hd2"><span class="add">+42</span><span class="rm">−18</span><span class="pend">삭제 검토 중</span></div></div>
+   <div class="hv"><div class="hm"><b>도란바라기</b><span>어제</span><a class="rep"><span data-ic="flag" data-sz="sm"></span>신고</a></div>
+    <p>닉네임 유래 · 섹션 추가</p><div class="hd2"><span class="add">+56</span></div></div>
+   <div class="hv"><div class="hm"><b>크산테장인</b><span>3일 전</span><a class="rep"><span data-ic="flag" data-sz="sm"></span>신고</a></div>
+    <p>커리어 · 2021~2024 소속 추가</p><div class="hd2"><span class="add">+38</span></div></div>
+   <div class="hv off2"><div class="hm"><b>ㅇㅇ123</b><span>5일 전</span></div>
+    <p>플레이스타일 · 신고 확정으로 되돌림</p><div class="hd2"><span class="rm">−120</span></div></div>
+   <div class="more2">이전 이력 14개 더 보기</div>
+  </div>
+ </div></div>
+
+ <!-- ⑧ 신고 시트 -->
+ <div><div class="cap">⑧ 신고 사유: 앱 커뮤니티 신고 시트와 같은 형식 (위키 수정·한마디 공용)</div>
+ <div class="phone"><div class="scr">
+  <div data-mini="위키"></div>
+  <div class="body"><div class="secT" style="padding-top:16px">팬 위키</div><div class="pc" style="height:300px"></div></div>
+ </div><div class="nav"></div>
+  <div class="dim"></div>
+  <div class="sheet" id="srcRep"><div class="rp"><h4>신고 사유</h4><div class="rr on">욕설·비방</div><div class="rr">음란물 유포</div><div class="rr">상업적 광고 및 판매</div><div class="rr">유출·사칭·사기</div><div class="rr">도배</div><div class="rr">기타</div><textarea class="etc" maxlength="200" placeholder="어떤 점이 문제인지 알려주세요" hidden></textarea><div class="rsub">신고하기</div></div></div>
+ </div></div>
+
+ <!-- ⑨ 편집 차단 상태 -->
+ <div><div class="cap">⑨ 편집 차단: 신고 확정 2회 누적된 사용자에게 보이는 위키 탭</div>
+ <div class="phone"><div class="scr">
+  <div data-mini="위키"></div>
+  <div class="body">
+   <div class="secT" style="padding-top:16px">팬 위키<a class="wedit off2"><span data-ic="lock" data-sz="sm"></span>편집</a></div>
+   <div class="ban"><b>팬 위키 편집이 제한됐어요</b>신고가 2회 확정됐어요. 읽기와 신고는 계속 할 수 있어요.<a>이의 제기</a></div>
+   <div class="pc">
+    <div class="ws"><div class="h">커리어</div><ul class="cl"><li><span>2025 –</span>T1</li><li><span>2023 – 2024</span>한화생명e스포츠</li><li><span>2022</span>Gen.G</li><li><span>2021</span>DRX</li><li><span>2019 – 2020</span>Griffin · 데뷔</li></ul></div>
+    <div class="ws"><div class="h">플레이스타일</div><p>탱커와 브루저를 고루 다룬다. 크산테·레넥톤 비중이 높다.</p></div>
+    <div class="wfoot"><span data-ic="clock"></span>2시간 전 · 탑신병자 수정<a>이력 18</a></div>
+   </div>
+  </div>
+ </div><div class="nav"></div></div></div>
+
+ <!-- ⑩ 티어 A/B -->
+ <div><div class="cap">⑩-A 티어: 3칸 카드 + 작은 아이콘</div>
+ <div class="phone"><div class="scr"><div data-mini="기록"></div><div class="body" data-clone="srcRec"></div></div><div class="nav"></div></div></div>
+ <div><div class="cap">⑩-B 티어: 엠블럼 카드(작게) + 최근 10판</div>
+ <div class="phone showB"><div class="scr"><div data-mini="기록"></div><div class="body" data-clone="srcRec"></div></div><div class="nav"></div></div></div>
+
+ <!-- 설명 -->
+ <div class="note">
+  <h4>정한 것 (11.28)</h4>
+  <ul>
+   <li>권한은 문서 단위가 아니라 <b>필드 단위</b>로 나눈다</li>
+   <li>위키 서술: 로그인 회원 즉시 반영, <b>문단 삭제만 검수</b> (MusicBrainz식)</li>
+   <li>팬 제보 일정은 <b>내 선수 탭에만</b> 보인다. 경기 탭 캘린더에는 공식 일정만</li>
+   <li>탭: 피드 · 일정 · 위키 · <b>기록</b>(경기 기록 + 솔랭) · 응원</li>
+   <li>팬 위키 편집은 섹션마다 연필 대신 <b>오른쪽 "편집" 하나</b>로 전체를 연다. 섹션 추가도 편집 화면 안에서</li>
+   <li>응원 한마디도 글마다 <b>⋯ → 신고하기</b>(내 글은 삭제하기). 신고하면 나에게서 바로 숨김, 운영진 확정 <b>2회</b>면 한마디 작성 차단</li>
+   <li>수정 이력은 <b>바텀시트</b>, 수정마다 <b>신고</b>. 운영진 확정 <b>2회</b> 누적이면 편집 차단(읽기·신고는 가능)</li>
+   <li>응원은 두 갈래: 히어로 ♥·탭 줄 ♥·응원 탭 = <b>이번 주</b>에 바로 쌓임, 솔랭 배너 ♥ = <b>이 판</b>에 쌓였다가 판이 끝나면 이번 주로 적립</li>
+   <li>값이 없으면 <b>-</b>. 출처·자동 같은 캡션은 화면에 안 띄운다</li>
+  </ul>
+  <h4>필드별 권한</h4>
+  <table>
+   <tr><th>필드</th><th>수정</th><th>표식</th></tr>
+   <tr><td>본명·생년월일·국적·출신지·소속</td><td>신청 → 운영진 승인</td><td>회색 자물쇠</td></tr>
+   <tr><td>커리어 (팬 위키)</td><td>2025~ 소속은 우리가 경기 기록으로 미리 채움, 이후는 팬 편집과 같음</td><td>따로 표시 없음</td></tr>
+   <tr><td>기본 섹션 (커리어·플레이스타일·에피소드)</td><td>즉시 반영, 문단 삭제만 검수. 섹션 자체는 못 지움</td><td rowspan="2">팬 위키 "편집" 버튼 하나</td></tr><tr><td>팬 추가 섹션 (제목 자유)</td><td>추가 즉시 반영, 섹션 삭제는 검수</td></tr>
+   <tr><td>경기 일정</td><td>LoL Esports 자동</td><td>공식 칩</td></tr>
+   <tr><td>방송·행사·팬 서포트</td><td>제보 → 검수 후 공개</td><td>팬 제보 칩</td></tr>
+  </table>
+  <h4>화면 규칙</h4>
+  <ul>
+   <li>자물쇠·검토 중·이력 +/− 표식은 회색과 보라만 쓴다. design.md 신호색 금지</li>
+   <li>신청 중인 필드는 "검토 중" 칩으로 막아 중복 신청을 줄인다</li>
+   <li>신고는 운영진 확정 기준으로 센다. 신고 2건만으로 막으면 악성 신고로 남을 막을 수 있어서</li>
+   <li>일정 제보 카테고리는 화이트리스트. 이동 동선·숙소 항목은 아예 없다</li>
+  </ul>
+  <h4>백엔드 스케치 (아직 안 정함)</h4>
+  <ul>
+   <li>잠금 필드: 기존 <code>player</code> 테이블 그대로 + <code>player_info_request</code>(필드, 제안 값, 근거, 상태). 신청이 오면 디스코드 알림, 백오피스에서 승인</li>
+   <li>위키: <code>player_wiki_section</code> + <code>player_wiki_revision</code>(전체 본문 스냅샷). 삭제가 들어간 리비전만 <code>PENDING</code></li><li>신고: <code>player_wiki_report</code>(리비전, 사유, 상태). 확정 시 리비전 되돌림 + 작성자 확정 카운트 +1, 2가 되면 회원 위키 편집 차단</li>
+   <li>일정: <code>player_event</code>(source = OFFICIAL / FAN, status)</li>
+  </ul>
+  <h4>데이터</h4>
+  <ul><li>선수 사진·팀 로고: lolesports CDN. 기본 정보는 공개 프로필 기준 예시. 커리어의 2025~ 소속은 우리 경기 기록(2025-01~)에서 채우고, 그 이전은 팬이 쓴 것처럼 둔다. 이전 소속은 예시. 위키 본문·일정·기록 수치는 전부 예시</li></ul>
+ </div>
+</div>
+
+<script>
+// 전역 이름 충돌 방지(Orca 브라우저가 close 를 미리 선언한다)
+(()=>{
+// ⓪ 눌러보기: 아래 정적 화면의 본문을 복제해 쓴다 (아이콘 치환 전에 복제)
+const live=document.getElementById('live');
+const fill=(t,id)=>{live.querySelector(`.tp[data-t="${t}"]`).innerHTML=`<div class="body">${document.getElementById(id).innerHTML}</div>`};
+fill('일정','srcSched');fill('위키','srcWiki');fill('기록','srcRec');
+document.querySelectorAll('[data-clone]').forEach(b=>{b.innerHTML=document.getElementById(b.dataset.clone).innerHTML;b.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x.dataset.p==='s'))});
+const src=id=>document.getElementById(id).innerHTML;
+const srcReq=src('srcReq'), srcEv=src('srcEv'), srcEdit=src('srcEdit'), srcHist=src('srcHist');
+const T='https://res.cloudinary.com/dvvurdffw/image/fetch/f_webp,q_auto,w_200,c_limit/https://static.lolesports.com/teams/';
+const LOGO={T1:'1726801573959_539px-T1_2019_full_allmode.png',MKOI:'1734012609283_MKOI_FullColor_Blue.png'};
+const FACE='https://res.cloudinary.com/dvvurdffw/image/fetch/f_webp,q_auto,w_200,c_limit/https://static.lolesports.com/players/1769087520664_LCK_T1_Doran_F.PNG';
+const SVG={
+ cal:'<path d="M16 3v4M8 3v4M4 11h16M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 15h2v2H8z"/>',
+ home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/>',
+ heart:'<path d="M19.5 12.57 12 20l-7.5-7.43A5 5 0 1 1 12 6a5 5 0 1 1 7.5 6.57"/>',
+ msg:'<path d="M3 20l1.3-3.9C2 12.7 2.9 8.2 6.4 5.7c3.5-2.5 8.6-2.3 11.8.5 3.3 2.8 3.7 7.3 1 10.5-2.7 3.2-7.6 4.2-11.6 2.3L3 20"/>',
+ user:'<path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/>',
+ lock:'<path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z"/>',
+ pen:'<path d="M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4M13.5 6.5l4 4"/>',
+ eyeoff:'<path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.6 9.6 0 0 1 12 5c5 0 9 5 9 7a8.7 8.7 0 0 1-2.2 3.2M6.6 6.6C4.4 8 3 10.4 3 12c0 2 4 7 9 7a9.3 9.3 0 0 0 5.4-1.6"/>',
+ send:'<path d="M4 12h12M12 6l6 6-6 6"/>',
+ clock:'<path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
+ pin:'<path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>',
+ right:'<path d="M9 6l6 6-6 6"/>',
+ down:'<path d="M6 9l6 6 6-6"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/>',
+ flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24">${SVG[n]}</svg>`;
+const nav=()=>[['home','홈'],['cal','경기'],['heart','내 선수'],['msg','커뮤니티'],['user','마이페이지']]
+ .map(([n,l],i)=>i===2?`<div class="it on">${ic(n)}${l}</div>`:`<div class="it">${ic(n)}</div>`).join('');
+// 배너 자리: 솔랭 중 → 오늘 경기 → 이벤트·광고 → 없음 순으로 하나만
+const SLOT=`<div class="slot" data-mode="solo">
+ <div class="sl solo"><img class="chi" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/KSante.png" alt=""><div><b>지금 솔랭 중 · 크산테</b><small>18:24 진행 중</small></div><span class="scn cheer-go" data-k="game">${ic('heart','sm')}<span class="cn">1,284</span></span></div>
+ <div class="sl match"><img class="lgo" src="${T+LOGO.MKOI}" alt=""><span class="vsx">vs</span><img class="lgo" src="${T+LOGO.T1}" alt=""><div><b>오늘 05:00 · MKOI vs T1</b><small>WORLDS 스위스 · 단판 · 알림 켜짐</small></div><span class="dd">D-DAY</span></div>
+ <div class="sl ev"><div><b>월즈 응원 챌린지</b><small>이번 주 도란 응원 5,000회 달성하면 사인 굿즈 추첨 (예시)</small></div><span class="evb">참여</span></div>
+</div>`;
+// 내 선수 여러 명: 인스타 스토리처럼 상단 줄. 링 = 지금 솔랭 중
+const PL=[
+ {n:'Doran',f:'1769087520664_LCK_T1_Doran_F.PNG',rn:'최현준',pos:'TOP',sub:'12.4k',wk:'3,201',live:'KSante',lk:'크산테',t:'18:24'},
+ {n:'Faker',f:'1769087499078_LCK_T1_Faker_F.PNG',rn:'이상혁',pos:'MID',sub:'48.1k',wk:'12,870'},
+ {n:'Oner',f:'1769087509929_LCK_T1_Oner_F.PNG',rn:'문현준',pos:'JGL',sub:'15.2k',wk:'4,118',live:'LeeSin',lk:'리 신',t:'07:51'},
+ {n:'Peyz',f:'1769087491906_LCK_T1_Peyz_F.PNG',rn:'김수환',pos:'BOT',sub:'11.9k',wk:'2,744'},
+ {n:'Keria',f:'1769087515444_LCK_T1_Keria_F.PNG',rn:'류민석',pos:'SUP',sub:'22.6k',wk:'6,090'}];
+const PIMG=w=>`https://res.cloudinary.com/dvvurdffw/image/fetch/f_webp,q_auto,w_${w},c_limit/https://static.lolesports.com/players/`;
+const STORIES=`<div class="storyRow"><div class="stories">${PL.map((x,i)=>`<div class="st${i?'':' on'}${x.live?' lv':''}" data-i="${i}"><span class="o"><span><img src="${PIMG(160)+x.f}" alt=""></span></span>${x.n}</div>`).join('')}</div><div class="st add"><span class="o"><span>+</span></span>관리</div></div>`;
+const mini=(on,slot)=>`<div class="phero${slot?' withSt':''}">
+ <img class="wm" src="${T+LOGO.T1}" alt=""><img class="pp" src="${FACE.replace('w_200','w_600')}" alt="">
+ <div class="sb"><span>9:41</span><span>●●● 100%</span></div>${slot?STORIES:''}
+ <div class="info"><div class="tl"><img src="${T+LOGO.T1}" alt="">T1 · TOP</div>
+  <div class="nm">Doran</div><div class="rn">최현준<i></i>구독자 12.4k<i></i>이번 주 응원 <b class="wk-n">3,201</b></div></div>
+</div>
+ ${slot?SLOT:''}
+ <div class="tabs stk">${['피드','일정','위키','기록','응원'].map(t=>`<div${t===on?' class="on"':''}>${t}</div>`).join('')}</div>`;
+
+document.querySelectorAll('[data-mini]').forEach(e=>e.outerHTML=mini(e.dataset.mini,'slot' in e.dataset));
+document.querySelectorAll('.nav').forEach(e=>e.innerHTML=nav());
+document.querySelectorAll('[data-ic]').forEach(e=>{const sz=e.dataset.sz||(e.closest('.kv .r,.kv .hd')?'md':'');e.outerHTML=ic(e.dataset.ic,sz+' '+(e.className||''))});
+document.querySelectorAll('img[data-logo]').forEach(i=>i.src=T+LOGO[i.dataset.logo]);
+document.querySelectorAll('img[data-ch]').forEach(i=>i.src=`https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/${i.dataset.ch}.png`);
+const $=(q,r=live)=>r.querySelector(q);
+const sheet=$('#liveSheet'), dim=$('.dim'), ovl=$('#liveEdit');
+const close=()=>{sheet.hidden=dim.hidden=ovl.hidden=true};
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;live.appendChild(t);setTimeout(()=>t.remove(),1600)};
+const inc=n=>{if(n)n.textContent=(+n.textContent.replace(/,/g,'')+1).toLocaleString()};
+const bump=k=>{if(k==='game')inc($('.slot .cn'));else live.querySelectorAll('.wk-n').forEach(inc);live.querySelectorAll('.cheer-go').forEach(b=>{b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')});toast(k==='game'?'♥ 이 판 응원 +1':`♥ ${$('.phero .nm').textContent} 응원 +1`)};
+const lsc=$('#liveScr'),ltb=$('.tabs.stk');
+lsc.addEventListener('scroll',()=>ltb.classList.toggle('stuck',ltb.getBoundingClientRect().top<=lsc.getBoundingClientRect().top+1));
+let msgT=null;
+let repKind='wiki';
+const RP='<div class="rp"><h4>신고 사유</h4><div class="rr">욕설·비방</div><div class="rr">음란물 유포</div><div class="rr">상업적 광고 및 판매</div><div class="rr">유출·사칭·사기</div><div class="rr">도배</div><div class="rr">기타</div><textarea class="etc" maxlength="200" placeholder="어떤 점이 문제인지 알려주세요" hidden></textarea><div class="rsub off">신고하기</div></div>';
+const syncMsg=()=>$('.cmp').classList.toggle('empty',!$('#msgIn').value.trim());
+const postMsg=()=>{const i=$('#msgIn'),v=i.value.trim();if(!v){toast('한마디를 적어 주세요');return}
+ const d=document.createElement('div');d.className='msg mine new';d.innerHTML='<b>나</b><p></p><small>방금</small><div class="ma"><span class="mlk">♡ 0</span><span class="mm" aria-label="더보기">⋯</span></div>';d.querySelector('p').textContent=v;
+ $('#msgList').prepend(d);i.value='';syncMsg();toast('한마디를 남겼어요')};
+const syncRp=()=>{const on=sheet.querySelector('.rr.on'),et=sheet.querySelector('.etc');sheet.querySelector('.rsub').classList.toggle('off',!on||(on.textContent==='기타'&&!et.value.trim()))};
+live.addEventListener('input',e=>{if(e.target.id==='msgIn')syncMsg();if(e.target.classList.contains('etc'))syncRp()});
+live.addEventListener('keydown',e=>{if(e.target.id==='msgIn'&&e.key==='Enter'&&!e.isComposing)postMsg()});
+syncMsg();
+const openSheet=h=>{sheet.innerHTML=h;sheet.hidden=dim.hidden=false;sheet.scrollTop=0};
+// 팬 위키: 눌러보기 폰은 이 모델로 그린다. 추가·수정은 저장 즉시, 삭제(기존 문단·섹션)는 검토 대기로 남는다
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let WIKI=[
+ {t:'커리어',base:1,p:[{x:'2025 – T1'},{x:'2023 – 2024 한화생명e스포츠'},{x:'2022 Gen.G'},{x:'2021 DRX'},{x:'2019 – 2020 Griffin · 데뷔'}]},
+ {t:'플레이스타일',base:1,p:[{x:'탱커와 브루저를 고루 다룬다. 크산테·레넥톤 비중이 높다.'},{x:'한타에서는 이니시 각을 먼저 보는 편이다.'}]},
+ {t:'에피소드',base:1,p:[]},
+ {t:'닉네임 유래',base:0,p:[{x:"게임 시작 아이템 '도란의 검·방패·반지'에서 따왔다."}]}];
+let histN=18;const myHist=[];
+const paraHTML=q=>`<div class="pw${q.del?' del':''}"${q.nw?' data-nw="1"':''}><span class="grip" title="끌어서 순서 바꾸기"><i></i><i></i><i></i></span><div class="blk" contenteditable="${q.del?'false':'true'}" data-ph="내용을 입력하세요">${esc(q.x)}</div><span class="px" title="문단 삭제">×</span></div>`;
+const secHTML=(c,i)=>`<div class="esec${c.gone?' gone':''}"${c.nw?' data-nw="1"':''} data-base="${c.base?1:''}">
+ <div class="et">${c.base?esc(c.t)+'<span class="base">기본</span>':`<span class="tt" contenteditable="true" data-ph="섹션 제목">${esc(c.t)}</span><span class="trash">${ic('trash','md')}</span>`}${c.gone?'<span class="pend">섹션 삭제 · 검토 중</span>':''}</div>
+ ${(c.p.length?c.p:(c.base?[{x:'',nw:1}]:[])).map(paraHTML).join('')}<div class="padd">+ 문단 추가</div></div>`;
+const openEdit=()=>{ovl.innerHTML=`<div class="scr"><div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+ <div class="eh"><span class="x">${ic('x')}</span><b>팬 위키 편집</b><span class="save">저장</span></div>
+ ${WIKI.map(secHTML).join('')}
+ <div class="addsec">${ic('plus')}섹션 추가 (제목 자유)</div>
+ <div class="fld"><label>편집 요약</label><input class="inp sumIn" maxlength="40" placeholder="무엇을 바꿨나요? (선택)"></div>
+ <div class="notice"><ul><li><b>추가·수정</b>은 저장하면 바로 반영돼요.</li><li><b>문단·섹션 삭제</b>는 운영진 검토 후 반영돼요. 기본 섹션은 지울 수 없어요.</li><li>모든 수정은 이력에 남고, 이상한 수정은 이력에서 신고할 수 있어요.</li></ul></div></div>`;ovl.hidden=false};
+const renderWiki=()=>{const box=live.querySelector('.tp[data-t="위키"] .wfoot').parentNode;
+ box.querySelectorAll('.ws').forEach(x=>x.remove());const foot=box.querySelector('.wfoot');
+ WIKI.forEach(c=>{const d=document.createElement('div');d.className='ws';
+  const body=!c.p.length?'<p style="color:var(--narDark200)">아직 아무도 안 썼어요. 첫 번째로 채워 주세요.</p>'
+   :c.t==='커리어'?'<ul class="cl">'+c.p.map(q=>{const m=q.x.match(/^([\d\s–-]+)\s(\D.*)$/);return `<li>${m?`<span>${esc(m[1])}</span>${esc(m[2])}`:esc(q.x)}${q.del?' <em class="pend">삭제 검토 중</em>':''}</li>`}).join('')+'</ul>'
+   :c.p.map(q=>`<p>${esc(q.x)}${q.del?' <em class="pend">삭제 검토 중</em>':''}</p>`).join('');
+  d.innerHTML=`<div class="h">${esc(c.t)}${c.gone?' <em class="pend">섹션 삭제 검토 중</em>':''}</div>${body}`;box.insertBefore(d,foot)})};
+// 문단 순서: 왼쪽 손잡이를 끌면 같은 섹션 안에서 위아래로 옮긴다
+let drag=null;
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('.ovl .grip');if(!g)return;e.preventDefault();drag=g.closest('.pw');drag.classList.add('drag');g.setPointerCapture(e.pointerId)});
+document.addEventListener('pointermove',e=>{if(!drag)return;const sec=drag.parentNode;
+ const nx=[...sec.querySelectorAll(':scope>.pw')].find(w=>w!==drag&&e.clientY<w.getBoundingClientRect().top+w.offsetHeight/2);
+ const to=nx||sec.querySelector(':scope>.padd');if(drag.nextElementSibling!==to)sec.insertBefore(drag,to)});
+document.addEventListener('pointerup',()=>{if(drag){drag.classList.remove('drag');drag=null}});
+const saveWiki=()=>{let pend=0,changed=0;const before=JSON.stringify(WIKI);
+ WIKI=[...ovl.querySelectorAll('.esec')].map((sec,i)=>{const base=!!sec.dataset.base,old=WIKI[i]&&!sec.dataset.nw?WIKI[i]:null;
+  const t=base?old.t:(sec.querySelector('.tt').innerText.trim()||'새 섹션');const gone=sec.classList.contains('gone');if(gone)pend++;
+  const p=[...sec.querySelectorAll('.pw')].map(w=>{const del=w.classList.contains('del');if(del)pend++;
+   return {x:w.querySelector('.blk').innerText.trim(),del}}).filter(q=>q.x);
+  return {t,base:base?1:0,p,gone}});
+ changed=JSON.stringify(WIKI)!==before;close();renderWiki();
+ if(!changed){toast('바뀐 내용이 없어요');return}
+ histN++;const sum=ovl.querySelector('.sumIn')?.value.trim()||'내용 수정';myHist.unshift(sum);
+ const f=live.querySelector('.tp[data-t="위키"] .wfoot');f.childNodes[1].textContent='방금 · 나 수정';f.querySelector('.hist').textContent='이력 '+histN;
+ toast(pend?'저장했어요. 삭제는 검토 후 반영돼요':'저장했어요')};
+const DONE={'일정 제보':'제보했어요. 검토 후 공개돼요','정보 수정 신청':'신청했어요. 운영진이 확인할게요','_':''};
+document.addEventListener('click',e=>{
+ const c=e.target.closest('.chip');
+ if(c&&c.dataset.p){const sc=c.closest('.body');sc.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x.dataset.p===c.dataset.p));return}
+ const tv=e.target.closest('.modes .chip[data-tv]');
+ if(tv){tv.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===tv));live.classList.toggle('showB',tv.dataset.tv==='B');
+  live.querySelectorAll('.tabs>div')[3].click();const sp=live.querySelector('.tp.on .chip[data-p=s]');if(sp)sp.click();return}
+ const m=e.target.closest('.modes .chip');
+ if(m&&m.dataset.m==='end'){const sl=$('.slot');if(sl.dataset.mode!=='solo'){toast('솔랭 중일 때만 돼요');return}
+  const cn=$('.slot .cn'),g=+cn.textContent.replace(/,/g,'');
+  live.querySelectorAll('.wk-n').forEach(n=>{n.textContent=(+n.textContent.replace(/,/g,'')+g).toLocaleString();n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop')});
+  sl.dataset.mode='none';cn.textContent='0';m.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.m==='none'));
+  toast(`이 판 응원 ${g.toLocaleString()}개가 이번 주 응원에 적립됐어요`);return}
+ if(m){m.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===m));$('.slot').dataset.mode=m.dataset.m;return}
+ if(!live.contains(e.target))return;
+ const st=e.target.closest('.stories .st');
+ if(st){if(st.classList.contains('add')){toast('구독 관리 페이지로 이동');return}
+  const x=PL[+st.dataset.i];live.querySelectorAll('.stories .st').forEach(y=>y.classList.toggle('on',y===st));
+  const h=$('.phero');h.querySelector('.pp').src=PIMG(600)+x.f;h.querySelector('.nm').textContent=x.n;
+  h.querySelector('.tl').lastChild.textContent='T1 · '+x.pos;
+  h.querySelector('.rn').innerHTML=`${x.rn}<i></i>구독자 ${x.sub}<i></i>이번 주 응원 <b class="wk-n">${x.wk}</b>`;
+  const sl=$('.slot');if(x.live){sl.dataset.mode='solo';sl.querySelector('.chi').src=`https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/${x.live}.png`;
+   sl.querySelector('.solo b').textContent='지금 솔랭 중 · '+x.lk;sl.querySelector('.solo small').textContent=x.t+' 진행 중'}else sl.dataset.mode='none';
+  document.querySelectorAll('.modes .chip[data-m]').forEach(c=>c.classList.toggle('on',c.dataset.m===sl.dataset.mode));
+  $('#liveScr').scrollTop=0;return}
+ const tab=e.target.closest('.tabs>div');
+ if(tab){live.querySelectorAll('.tabs>div').forEach(x=>x.classList.toggle('on',x===tab));
+  live.querySelectorAll('.tp').forEach(x=>x.classList.toggle('on',x.dataset.t===tab.textContent));
+  const sc=$('#liveScr'),tb=tab.parentNode,pv=tb.previousElementSibling.offsetHeight?tb.previousElementSibling:tb.previousElementSibling.previousElementSibling;
+  if(tb.classList.contains('stuck'))sc.scrollTop=pv.offsetTop+pv.offsetHeight;return}
+ if(e.target.closest('.cheer-go')){bump(e.target.closest('.cheer-go').dataset.k);return}
+ if(c&&c.dataset.f!==undefined){c.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));
+  live.querySelectorAll('.tp[data-t="일정"] .ev').forEach(ev=>{ev.hidden=!!c.dataset.f&&ev.querySelector('.cat').textContent!==c.dataset.f});return}
+ if(c&&c.closest('.sheet')){if(c.style.opacity){toast('이미 검토 중인 항목이에요');return}c.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));return}
+ if(e.target.closest('.req')){openSheet(srcReq);return}
+ if(e.target.closest('.goEv')){openSheet(srcEv);return}
+ if(e.target.closest('.dim')){close();return}
+ if(e.target.closest('.sheet .cta')){const h=sheet.querySelector('h3').textContent;close();
+  toast(DONE[h]);return}
+ const mm=e.target.closest('.msg .mm');
+ if(mm){msgT=mm.closest('.msg');const mine=msgT.classList.contains('mine');
+  openSheet(mine?'<div class="mrow" data-a="edit">수정하기</div><div class="mrow red" data-a="del">삭제하기</div>'
+   :'<div class="mrow red" data-a="rep">신고하기</div><div class="mrow" data-a="block">이 사용자 차단</div>');return}
+ const mr=e.target.closest('.sheet .mrow');
+ if(mr){const a=mr.dataset.a;
+  if(a==='edit'){close();toast('수정 화면 (다음 목업)');return}
+  if(a==='del'){close();msgT.remove();msgT=null;toast('한마디를 지웠어요');return}
+  if(a==='block'){close();const nick=msgT.querySelector('b').textContent;
+   live.querySelectorAll('#msgList .msg').forEach(m=>{const b=m.querySelector('b');if(b&&b.textContent===nick)m.remove()});toast('이 사용자의 글이 보이지 않아요.');return}
+  repKind='msg';openSheet(RP);return}
+ const rr=e.target.closest('.sheet .rr');
+ if(rr){sheet.querySelectorAll('.rr').forEach(x=>x.classList.toggle('on',x===rr));const et=sheet.querySelector('.etc');et.hidden=rr.textContent!=='기타';if(!et.hidden)et.focus();syncRp();return}
+ if(e.target.closest('.sheet .rsub')){if(e.target.closest('.rsub').classList.contains('off'))return;close();
+  if(repKind==='msg'&&msgT){msgT.className='msg gone';msgT.textContent='신고한 한마디예요';msgT=null}toast('신고가 접수되었어요.');return}
+ if(e.target.closest('.hv .rep')){repKind='wiki';openSheet(RP);return}
+ if(e.target.closest('.hv')){toast('바뀐 내용 비교 화면 (다음 목업)');return}
+ if(e.target.closest('.hist')){openSheet(srcHist);sheet.querySelector('h3 span').textContent=histN;
+  myHist.forEach(sm=>{const d=document.createElement('div');d.className='hv';d.innerHTML='<div class="hm"><b>나</b><span>방금</span></div><p></p><div class="hd2"><span class="add">내 수정</span></div>';d.querySelector('p').textContent=sm;sheet.querySelector('.sub').after(d)});return}
+ if(e.target.closest('.wedit')){openEdit();return}
+ const ex=e.target.closest('.ovl .eh .x');if(ex){close();return}
+ if(e.target.closest('.ovl .save')){saveWiki();return}
+ if(e.target.closest('.ovl .addsec')){const n=document.createElement('div');n.innerHTML=secHTML({t:'',base:0,p:[{x:'',nw:1}],nw:1},-1);
+  const sec=n.firstElementChild;e.target.closest('.addsec').before(sec);sec.querySelector('.tt').focus();return}
+ const pa=e.target.closest('.ovl .padd');
+ if(pa){const n=document.createElement('div');n.innerHTML=paraHTML({x:'',nw:1});const w=n.firstElementChild;pa.before(w);w.querySelector('.blk').focus();return}
+ const px=e.target.closest('.ovl .px');
+ if(px){const w=px.closest('.pw');if(w.dataset.nw){w.remove();return}w.querySelector('.blk').contentEditable=!w.classList.toggle('del');
+  if(w.classList.contains('del'))toast('문단 삭제는 검토 후 반영돼요');return}
+ const tr=e.target.closest('.ovl .trash');
+ if(tr){const sec=tr.closest('.esec');if(sec.dataset.nw){sec.remove();return}sec.classList.toggle('gone');
+  if(sec.classList.contains('gone'))toast('섹션 삭제는 검토 후 반영돼요');return}
+ if(e.target.closest('#cheerBtn')){bump();return}
+ if(e.target.closest('#msgGo')){postMsg();return}
+ const lk=e.target.closest('.mlk');if(lk){const on=lk.classList.toggle('on');const n=+lk.textContent.replace(/\D/g,'')+(on?1:-1);lk.textContent=(on?'♥ ':'♡ ')+n;return}
+});
+})();
+</script>
+</body></html>
