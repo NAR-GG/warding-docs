@@ -146,7 +146,7 @@ h1{font:700 18px var(--ui);text-align:center;margin:8px 0 4px}
 .rp .etc:focus{border-color:var(--narChipActive)}
 .rp .etc[hidden]{display:none}
 .rsub{margin-top:8px;height:48px;border-radius:10px;background:var(--narButton1Bg);color:var(--narButton1Text);font:700 15px/48px var(--ui);text-align:center;cursor:pointer}
-.rsub.off{background:var(--narDark500);color:var(--narDark200);cursor:default}
+.rsub.dis{background:var(--narDark500);color:var(--narDark200);cursor:default}
 .dim{position:absolute;inset:0;background:color-mix(in srgb,var(--gray100) 55%,transparent);z-index:10}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:11;background:var(--narBgSecondary);border-radius:22px 22px 0 0;border-top:1px solid var(--narLine);padding:10px 0 34px;max-height:88%;overflow-y:auto;scrollbar-width:none}
 .sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--narLine2);margin:0 auto 14px}
@@ -768,12 +768,12 @@ const lsc=$('#liveScr'),ltb=$('.tabs.stk');
 lsc.addEventListener('scroll',()=>ltb.classList.toggle('stuck',ltb.getBoundingClientRect().top<=lsc.getBoundingClientRect().top+1));
 let msgT=null;
 let repKind='wiki';
-const RP='<div class="rp"><h4>신고 사유</h4><div class="rr">욕설·비방</div><div class="rr">음란물 유포</div><div class="rr">상업적 광고 및 판매</div><div class="rr">유출·사칭·사기</div><div class="rr">도배</div><div class="rr">기타</div><textarea class="etc" maxlength="200" placeholder="어떤 점이 문제인지 알려주세요" hidden></textarea><div class="rsub off">신고하기</div></div>';
+const RP='<div class="rp"><h4>신고 사유</h4><div class="rr">욕설·비방</div><div class="rr">음란물 유포</div><div class="rr">상업적 광고 및 판매</div><div class="rr">유출·사칭·사기</div><div class="rr">도배</div><div class="rr">기타</div><textarea class="etc" maxlength="200" placeholder="어떤 점이 문제인지 알려주세요" hidden></textarea><div class="rsub dis">신고하기</div></div>';
 const syncMsg=()=>$('.cmp').classList.toggle('empty',!$('#msgIn').value.trim());
 const postMsg=()=>{const i=$('#msgIn'),v=i.value.trim();if(!v){toast('한마디를 적어 주세요');return}
  const d=document.createElement('div');d.className='msg mine new';d.innerHTML='<b>나</b><p></p><small>방금</small><div class="ma"><span class="mlk">♡ 0</span><span class="mm" aria-label="더보기">⋯</span></div>';d.querySelector('p').textContent=v;
  $('#msgList').prepend(d);i.value='';syncMsg();toast('한마디를 남겼어요')};
-const syncRp=()=>{const on=sheet.querySelector('.rr.on'),et=sheet.querySelector('.etc');sheet.querySelector('.rsub').classList.toggle('off',!on||(on.textContent==='기타'&&!et.value.trim()))};
+const syncRp=()=>{const on=sheet.querySelector('.rr.on'),et=sheet.querySelector('.etc');sheet.querySelector('.rsub').classList.toggle('dis',!on||(on.textContent==='기타'&&!et.value.trim()))};
 live.addEventListener('input',e=>{if(e.target.id==='msgIn')syncMsg();if(e.target.classList.contains('etc'))syncRp()});
 live.addEventListener('keydown',e=>{if(e.target.id==='msgIn'&&e.key==='Enter'&&!e.isComposing)postMsg()});
 syncMsg();
@@ -873,7 +873,7 @@ document.addEventListener('click',e=>{
   repKind='msg';openSheet(RP);return}
  const rr=e.target.closest('.sheet .rr');
  if(rr){sheet.querySelectorAll('.rr').forEach(x=>x.classList.toggle('on',x===rr));const et=sheet.querySelector('.etc');et.hidden=rr.textContent!=='기타';if(!et.hidden)et.focus();syncRp();return}
- if(e.target.closest('.sheet .rsub')){if(e.target.closest('.rsub').classList.contains('off'))return;close();
+ if(e.target.closest('.sheet .rsub')){if(e.target.closest('.rsub').classList.contains('dis'))return;close();
   if(repKind==='msg'&&msgT){msgT.className='msg gone';msgT.textContent='신고한 한마디예요';msgT=null}toast('신고가 접수되었어요.');return}
  if(e.target.closest('.hv .rep')){repKind='wiki';openSheet(RP);return}
  if(e.target.closest('.hv')){toast('바뀐 내용 비교 화면 (다음 목업)');return}
